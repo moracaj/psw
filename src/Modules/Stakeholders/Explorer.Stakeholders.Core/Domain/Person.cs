@@ -9,6 +9,7 @@ public class Person : Entity
     public string Name { get; init; }
     public string Surname { get; init; }
     public string Email { get; init; }
+    public string[] Interests { get; init; } = Array.Empty<string>();
 
     public Person(long userId, string name, string surname, string email)
     {
@@ -16,6 +17,7 @@ public class Person : Entity
         Name = name;
         Surname = surname;
         Email = email;
+        Interests = Array.Empty<string>();
         Validate();
     }
 
@@ -25,5 +27,16 @@ public class Person : Entity
         if (string.IsNullOrWhiteSpace(Name)) throw new ArgumentException("Invalid Name");
         if (string.IsNullOrWhiteSpace(Surname)) throw new ArgumentException("Invalid Surname");
         if (!MailAddress.TryCreate(Email, out _)) throw new ArgumentException("Invalid Email");
+    }
+
+    public Person(long userId, string name, string surname, string email, IEnumerable<string>? interests)
+       : this(userId, name, surname, email)
+    {
+        Interests = (interests ?? Array.Empty<string>())
+            .Select(i => i.Trim())
+            .Where(i => !string.IsNullOrWhiteSpace(i))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+        // Validate();  // nije strogo potrebno validirati izbor, UI će ograničiti
     }
 }

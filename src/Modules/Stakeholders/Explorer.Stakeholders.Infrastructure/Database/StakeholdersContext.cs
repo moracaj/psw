@@ -17,6 +17,10 @@ public class StakeholdersContext : DbContext
         modelBuilder.Entity<User>().HasIndex(u => u.Username).IsUnique();
 
         ConfigureStakeholder(modelBuilder);
+        /////
+        modelBuilder.Entity<Person>()
+            .Property(p => p.Interests)
+            .HasColumnType("text[]");
     }
 
     private static void ConfigureStakeholder(ModelBuilder modelBuilder)
